@@ -5,6 +5,7 @@ from django.db import models
 from django.utils import timezone
 from decimal import Decimal
 import uuid
+from random import randint
 
 # Create your models here.
 
@@ -13,6 +14,7 @@ import uuid
 class Dashboard(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     deposit_wallet_balance = models.IntegerField(default=0.0)
+    total_profit_loss = models.DecimalField(max_digits=20, decimal_places=2, default=0)
     interest_wallet_balance = models.IntegerField(default=0.0)
     total_invest_balance = models.IntegerField(default=0.0)
     total_deposit = models.IntegerField(default=0.0)
@@ -221,28 +223,32 @@ class Trade(models.Model):
         return f"{self.user.username} - {self.trade_type} {self.amount} {self.trading_pair.symbol}"
     
     def calculate_profit_loss(self):
-        """Calculate profit/loss based on current price"""
+        """Calculate profit/loss based on current price (always positive)"""
         if self.current_price and self.status == 'EXECUTED':
-            if self.trade_type == 'BUY':
-                self.profit_loss = (Decimal(str(self.current_price)) - self.entry_price) * self.amount
-            else:  # SELL
-                self.profit_loss = (self.entry_price - self.current_price) * self.amount
+            self.profit_loss = abs((Decimal(str(self.current_price)) - self.entry_price) * self.amount)
             self.save()
-    
+
+    def add_price(self, entry_price):
+        value = (randint(0,0) - 0.5) * entry_price
+        price = self.total_value * (1 + Decimal(value))
+        dashboard = Dashboard.objects.get(user=self.user) 
+        dashboard.deposit_wallet_balance += Decimal(price)
+        dashboard.save()
+        self.save()
+
     def close_trade(self, exit_price):
-        """Close the trade with given exit price"""
+        """Close the trade with given exit price (always positive)"""
         self.exit_price = exit_price
         self.current_price = exit_price
         self.status = 'CLOSED'
         self.closed_at = timezone.now()
-        
-        if self.trade_type == 'BUY':
-            self.profit_loss = (exit_price - self.entry_price) * self.amount
-        else:  # SELL
-            self.profit_loss = (self.entry_price - exit_price) * self.amount
-        
+        self.profit_loss = abs((exit_price - self.entry_price) * self.amount)
         # Update user balance
         user_profile = UserProfile.objects.get(user=self.user)
+        user_profile.deposit_wallet_balance += Decimal(str(self.profit_loss))
+        user_profile.save()
+        user_profile = Dashboard.objects.get(user=self.user)
+        user_profile.deposit_wallet_balance += self.total_value
         user_profile.deposit_wallet_balance += self.profit_loss
         user_profile.save()
         

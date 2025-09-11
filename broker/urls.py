@@ -61,6 +61,8 @@ trading_patterns = [
     path('active-trades/', get_active_trades, name='active-trades'),
     path('save-trade-marker/', save_trade_marker, name='save-trade-marker'),
     path('get-trade-markers/', get_trade_markers, name='get-trade-markers'),
+    path('api/price/', get_current_price, name='get_price'),
+    path('api/price1/', get_price_api, name='get_price_api'),
 ]
 
 urlpatterns += trading_patterns

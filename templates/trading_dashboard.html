@@ -239,10 +239,25 @@
                             <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
                                 <h5 class="mb-sm-0 mb-2">Trading Chart</h5>
                                 <select id="symbolSelector" class="form-control" style="width: 200px;">
-                                    <option value="BTCUSDT">BTC/USDT</option>
-                                    <option value="ETHUSDT">ETH/USDT</option>
-                                    <option value="ADAUSDT">ADA/USDT</option>
-                                    <option value="BNBUSDT">BNB/USDT</option>
+                                     <option value="BTCUSDT">BTC/USDT</option>
+    <option value="ETHUSDT">ETH/USDT</option>
+    <option value="ADAUSDT">ADA/USDT</option>
+    <option value="BNBUSDT">BNB/USDT</option>
+    
+    <option value="SOLUSDT">SOL/USDT</option>
+    <option value="XRPUSDT">XRP/USDT</option>
+    <option value="DOGEUSDT">DOGE/USDT</option>
+    
+    
+    <option value="DOGEUSDT">DOGE/USDT</option>
+    <option value="AVAXUSDT">AVAX/USDT</option>
+
+    
+            
+            
+            
+            
+                                    
                                 </select>
                             </div>
                             <div class="card-body" style="padding: 6px 0px !important;width:100%;height:610px">
@@ -402,8 +417,8 @@
         const container = document.getElementById('tradingview_chart');
         const iframe = document.createElement('iframe');
         
-       // iframe.src = 'https://s.tradingview.com/widgetembed/?hideideas=1&overrides=%7B%7D&enabled_features=%5B%5D&disabled_features=%5B%5D&locale=en#%7B%22symbol%22%3A%22BINANCE%3A' + symbol + '%22%2C%22frameElementId%22%3A%22tradingview_fallback%22%2C%22interval%22%3A%22D%22%2C%22hide_side_toolbar%22%3A%220%22%2C%22allow_symbol_change%22%3A%221%22%2C%22save_image%22%3A%221%22%2C%22studies%22%3A%22%5B%5D%22%2C%22theme%22%3A%22light%22%2C%22style%22%3A%221%22%2C%22timezone%22%3A%22Africa%2FLagos%22%2C%22studies_overrides%22%3A%22%7B%7D%22%2C%22utm_source%22%3A%22localhost%22%2C%22utm_medium%22%3A%22widget%22%2C%22utm_campaign%22%3A%22chart%22%2C%22utm_term%22%3A%22BINANCE%3A' + symbol + '%22%7D';
-       iframe.src = 'https://s.tradingview.com/widgetembed/?hideideas=1&overrides=%7B%7D&enabled_features=%5B%5D&disabled_features=%5B%5D&locale=en#%7B%22symbol%22%3A%22BINANCE%3ABTCUSDT%22%2C%22frameElementId%22%3A%22tradingview_5348c%22%2C%22interval%22%3A%22D%22%2C%22hide_side_toolbar%22%3A%220%22%2C%22allow_symbol_change%22%3A%221%22%2C%22save_image%22%3A%221%22%2C%22studies%22%3A%22%5B%5D%22%2C%22theme%22%3A%22light%22%2C%22style%22%3A%221%22%2C%22timezone%22%3A%22Africa%2FLagos%22%2C%22studies_overrides%22%3A%22%7B%7D%22%2C%22utm_source%22%3A%22app.def-trademarket.com%22%2C%22utm_medium%22%3A%22widget%22%2C%22utm_campaign%22%3A%22chart%22%2C%22utm_term%22%3A%22BINANCE%3ABTCUSDT%22%2C%22page-uri%22%3A%22app.def-trademarket.com%2Fdashboard%2Flog%22%7D';
+       iframe.src = 'https://s.tradingview.com/widgetembed/?hideideas=1&overrides=%7B%7D&enabled_features=%5B%5D&disabled_features=%5B%5D&locale=en#%7B%22symbol%22%3A%22BINANCE%3A' + symbol + '%22%2C%22frameElementId%22%3A%22tradingview_fallback%22%2C%22interval%22%3A%22D%22%2C%22hide_side_toolbar%22%3A%220%22%2C%22allow_symbol_change%22%3A%221%22%2C%22save_image%22%3A%221%22%2C%22studies%22%3A%22%5B%5D%22%2C%22theme%22%3A%22light%22%2C%22style%22%3A%221%22%2C%22timezone%22%3A%22Africa%2FLagos%22%2C%22studies_overrides%22%3A%22%7B%7D%22%2C%22utm_source%22%3A%22localhost%22%2C%22utm_medium%22%3A%22widget%22%2C%22utm_campaign%22%3A%22chart%22%2C%22utm_term%22%3A%22BINANCE%3A' + symbol + '%22%7D';
+       //iframe.src = 'https://s.tradingview.com/widgetembed/?hideideas=1&overrides=%7B%7D&enabled_features=%5B%5D&disabled_features=%5B%5D&locale=en#%7B%22symbol%22%3A%22BINANCE%3ABTCUSDT%22%2C%22frameElementId%22%3A%22tradingview_5348c%22%2C%22interval%22%3A%22D%22%2C%22hide_side_toolbar%22%3A%220%22%2C%22allow_symbol_change%22%3A%221%22%2C%22save_image%22%3A%221%22%2C%22studies%22%3A%22%5B%5D%22%2C%22theme%22%3A%22light%22%2C%22style%22%3A%221%22%2C%22timezone%22%3A%22Africa%2FLagos%22%2C%22studies_overrides%22%3A%22%7B%7D%22%2C%22utm_source%22%3A%22app.def-trademarket.com%22%2C%22utm_medium%22%3A%22widget%22%2C%22utm_campaign%22%3A%22chart%22%2C%22utm_term%22%3A%22BINANCE%3ABTCUSDT%22%2C%22page-uri%22%3A%22app.def-trademarket.com%2Fdashboard%2Flog%22%7D';
         
         iframe.style.width = '100%';
         iframe.style.height = '100%';
@@ -580,22 +595,54 @@
         totalValueInput.value = '$' + total.toFixed(2);
     }
     
-    // Mock price update
-    function updateCurrentPrice() {
-        const variation = (Math.random() - 0.5) * 0.02;
-        const basePrice = currentSymbol === 'BTCUSDT' ? 45000 : 
-                        currentSymbol === 'ETHUSDT' ? 3000 :
-                        currentSymbol === 'ADAUSDT' ? 0.5 : 300;
-        
-        currentPrice = basePrice * (1 + variation);
-        
-        const priceInput = document.getElementById('currentPrice');
-        if (priceInput) {
-            priceInput.value = '$' + currentPrice.toFixed(2);
-        }
-        
-        updatePriceAndTotal();
+   // Real price mock update (based on July 29, 2025 data)
+function updateCurrentPrice() {
+    const variation = (Math.random() - 0.5) * 0.02;
+
+    const basePrice = currentSymbol === 'BTCUSDT' ? 118853.00 :
+                      currentSymbol === 'ETHUSDT' ? 3847.61 :
+                      currentSymbol === 'BNBUSDT' ? 826.07 :
+                      currentSymbol === 'SOLUSDT' ? 182.83 :
+                      currentSymbol === 'XRPUSDT' ? 3.15 :
+                      currentSymbol === 'USDCUSDT' ? 1.00 :
+                      currentSymbol === 'ADAUSDT' ? 0.408 :
+                      currentSymbol === 'DOGEUSDT' ? 0.22896 :
+                      currentSymbol === 'LTCUSDT' ? 109.76 :
+                      currentSymbol === 'USDT' ? 1.00 :
+                      100.00; // fallback price
+
+    currentPrice = basePrice * (1 + variation);
+
+    const priceInput = document.getElementById('currentPrice');
+    if (priceInput) {
+        priceInput.value = '$' + currentPrice.toFixed(2);
     }
+
+    updatePriceAndTotal();
+}
+
+
+  //          async function updateCurrentPrice() {
+    //            const priceInput = document.getElementById('currentPrice');
+//
+  //              try {
+    //                const response = await fetch(`/broker/api/price1/?symbol=${currentSymbol}`);
+      //              const data = await response.json();
+   //                 currentPrice = parseFloat(data.price);
+//
+  //                  if (priceInput) {
+    //                    priceInput.value = '$' + currentPrice.toFixed(2);
+     //               }
+
+       //             updatePriceAndTotal();
+     //           } catch (error) {
+       //             console.error('Failed to fetch price:', error);
+        //            if (priceInput) {
+         //               priceInput.value = 'Error';
+          //          }
+            //    }
+           // }
+
     
     // Load active trades
     function loadActiveTrades() {
@@ -664,7 +711,7 @@
                             '<td>' + trade.amount + '</td>' +
                             '<td>$' + trade.entry_price + '</td>' +
                             '<td>' + (trade.exit_price ? '$' + trade.exit_price : '-') + '</td>' +
-                            '<td class="' + profitClass + '">$' + trade.profit_loss.toFixed(2) + '</td>' +
+                            '<td class="profit">$'+ Math.abs(trade.profit_loss).toFixed(2) +'</td>' +
                             '<td><span class="badge ' + statusBadge + '">' + trade.status + '</span></td>' +
                         '</tr>';
                         tbody.innerHTML += row;

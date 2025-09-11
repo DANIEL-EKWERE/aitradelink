@@ -1004,7 +1004,7 @@ trading codes here - views
 @login_required
 def trading_dashboard(request):
     """Main trading dashboard view"""
-    user_profile, created = UserProfile.objects.get_or_create(user=request.user)
+    user_profile, created = Dashboard.objects.get_or_create(user=request.user)
     active_trades = Trade.objects.filter(user=request.user, status='EXECUTED')
     recent_trades = Trade.objects.filter(user=request.user)[:10]
     
@@ -1047,7 +1047,7 @@ def execute_trade(request):
             total_value = amount * current_price
             
             # Get user profile
-            user_profile, created = UserProfile.objects.get_or_create(user=request.user)
+            user_profile, created = Dashboard.objects.get_or_create(user=request.user)
             
             # Check if user has sufficient balance
             if user_profile.deposit_wallet_balance < total_value:
@@ -1106,6 +1106,9 @@ def close_trade(request, trade_id):
             
             # Close the trade
             trade.close_trade(Decimal(str(current_price)))
+            dashboard = Dashboard.objects.get(user=request.user)
+            dashboard.deposit_wallet_balance += trade.total_value
+            # trade.add_price(current_price)
             
             return JsonResponse({
                 'success': True,
@@ -1168,6 +1171,20 @@ def get_active_trades(request):
     
     return JsonResponse({'trades': trade_data})
 
+@csrf_exempt
+def get_price(request):
+    symbol = request.GET.get('symbol', 'BTCUSDT').upper()
+    binance_url = f'https://api.binance.com/api/v3/ticker/price?symbol={symbol}'
+
+    try:
+        response = requests.get(binance_url)
+        response.raise_for_status()
+        data = response.json()
+        return JsonResponse({'price': data['price']})
+    except requests.RequestException as e:
+        return JsonResponse({'error': 'Failed to fetch price'}, status=500)
+
+
 def get_current_price(symbol):
     """Fetch current price from Binance API (you can replace with your preferred API)"""
     try:
@@ -1184,6 +1201,180 @@ def get_current_price(symbol):
     except:
         # Fallback to mock price for demo
         return get_mock_price(symbol)
+
+from django.views.decorators.http import require_http_methods
+from datetime import datetime
+
+def get_real_price(coin_id, vs_currency):
+    url = f'https://api.coingecko.com/api/v3/sipmle/price?ids={coin_id}$vs_currencies={vs_currency}'
+
+    try:
+        response = requests.get(url)
+        response.raise_for_status()
+        data = response.json()
+        price = data[coin_id][vs_currency]
+        print(f"{coin_id.upper()} to {vs_currency.upper()}: {price}")
+    except requests.exceptions.RequestException as e:
+        print(f"Error fetching data: {e}")    
+
+
+
+def parse_symbol(symbol):
+    """Parse trading pair symbol to CoinGecko coin ID and vs_currency"""
+    
+    symbol_mapping = {
+        # Major cryptocurrencies
+        'BTCUSDT': ('bitcoin', 'usd'),
+        'ETHUSDT': ('ethereum', 'usd'),
+        'BNBUSDT': ('binancecoin', 'usd'),
+        'XRPUSDT': ('ripple', 'usd'),
+        'ADAUSDT': ('cardano', 'usd'),
+        'SOLUSDT': ('solana', 'usd'),
+        'DOGEUSDT': ('dogecoin', 'usd'),
+        'DOTUSDT': ('polkadot', 'usd'),
+        'AVAXUSDT': ('avalanche-2', 'usd'),
+        'MATICUSDT': ('matic-network', 'usd'),
+        'LINKUSDT': ('chainlink', 'usd'),
+        'LTCUSDT': ('litecoin', 'usd'),
+        'UNIUSDT': ('uniswap', 'usd'),
+        'ATOMUSDT': ('cosmos', 'usd'),
+        'VETUSDT': ('vechain', 'usd'),
+        'FILUSDT': ('filecoin', 'usd'),
+        'TRXUSDT': ('tron', 'usd'),
+        'ETCUSDT': ('ethereum-classic', 'usd'),
+        'XLMUSDT': ('stellar', 'usd'),
+        'XMRUSDT': ('monero', 'usd'),
+        'BCHUSDT': ('bitcoin-cash', 'usd'),
+        'EOSUSDT': ('eos', 'usd'),
+        'ALGOUSDT': ('algorand', 'usd'),
+        'THETAUSDT': ('theta-token', 'usd'),
+        'XTZUSDT': ('tezos', 'usd'),
+        
+        # DeFi tokens
+        'AAVEUSDT': ('aave', 'usd'),
+        'COMPUSDT': ('compound-governance-token', 'usd'),
+        'MKRUSDT': ('maker', 'usd'),
+        'SUSHIUSDT': ('sushi', 'usd'),
+        'CRVUSDT': ('curve-dao-token', 'usd'),
+        '1INCHUSDT': ('1inch', 'usd'),
+        'YFIUSDT': ('yearn-finance', 'usd'),
+        'SNXUSDT': ('havven', 'usd'),
+        
+        # Popular altcoins
+        'SHIBUSDT': ('shiba-inu', 'usd'),
+        'FTMUSDT': ('fantom', 'usd'),
+        'SANDUSDT': ('the-sandbox', 'usd'),
+        'MANAUSDT': ('decentraland', 'usd'),
+        'AXSUSDT': ('axie-infinity', 'usd'),
+        'ENJUSDT': ('enjincoin', 'usd'),
+        'GALAUSDT': ('gala', 'usd'),
+        'CHZUSDT': ('chiliz', 'usd'),
+        'FLOWUSDT': ('flow', 'usd'),
+        'ICPUSDT': ('internet-computer', 'usd'),
+        'NEARUSDT': ('near', 'usd'),
+        'APTUSDT': ('aptos', 'usd'),
+        
+        # Layer 2 tokens
+        'ARBUSDT': ('arbitrum', 'usd'),
+        'OPUSDT': ('optimism', 'usd'),
+        
+        # Meme coins
+        'PEPEUSDT': ('pepe', 'usd'),
+        'FLOKIUSDT': ('floki', 'usd'),
+        'BONKUSDT': ('bonk', 'usd'),
+        
+        # Stablecoins
+        'USDCUSDT': ('usd-coin', 'usd'),
+        'BUSDUSDT': ('binance-usd', 'usd'),
+        'DAIUSDT': ('dai', 'usd'),
+        
+        # BTC pairs
+        'ETHBTC': ('ethereum', 'btc'),
+        'BNBBTC': ('binancecoin', 'btc'),
+        'XRPBTC': ('ripple', 'btc'),
+        'ADABTC': ('cardano', 'btc'),
+        'DOTBTC': ('polkadot', 'btc'),
+        'LINKBTC': ('chainlink', 'btc'),
+        'LTCBTC': ('litecoin', 'btc'),
+    }
+    
+    return symbol_mapping.get(symbol.upper(), ('bitcoin', 'usd'))
+
+def get_price_from_coingecko(symbol):
+    """Fetch price from CoinGecko API - helper function"""
+    try:
+        coin_id, vs_currency = parse_symbol(symbol)
+        
+        # Build the API URL
+        url = f'https://api.coingecko.com/api/v3/simple/price?ids={coin_id}&vs_currencies={vs_currency}'
+        
+        # Make the API request
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+        
+        # Parse the response
+        data = response.json()
+        
+        # Extract the price
+        if coin_id in data and vs_currency in data[coin_id]:
+            return data[coin_id][vs_currency]
+        else:
+            return None
+            
+    except requests.RequestException as e:
+        print(f"Error fetching price for {symbol}: {e}")
+        return None
+    except KeyError as e:
+        print(f"Error parsing response for {symbol}: {e}")
+        return None
+    except Exception as e:
+        print(f"Unexpected error for {symbol}: {e}")
+        return None
+
+# FIXED VIEW - This is what you need to replace your current view with
+@csrf_exempt
+@require_http_methods(["GET", "POST"])
+def get_price_api(request):
+    """Django view to fetch cryptocurrency price"""
+    
+    # Handle both GET and POST requests
+    if request.method == "GET":
+        symbol = request.GET.get('symbol')
+    else:  # POST
+        try:
+            import json
+            data = json.loads(request.body)
+            symbol = data.get('symbol')
+        except (json.JSONDecodeError, AttributeError):
+            symbol = request.POST.get('symbol')
+    
+    # Validate symbol parameter
+    if not symbol:
+        return JsonResponse({
+            'error': 'Missing symbol parameter',
+            'message': 'Please provide a symbol parameter (e.g., BTCUSDT)',
+            'status': 'error'
+        }, status=400)
+    
+    # Fetch price from CoinGecko
+    price = get_price_from_coingecko(symbol)
+    
+    # Return response based on whether price was found
+    if price is not None:
+        return JsonResponse({
+            'symbol': symbol.upper(),
+            'price': price,
+            'timestamp': datetime.now().isoformat(),
+            'source': 'coingecko',
+            'status': 'success'
+        })
+    else:
+        return JsonResponse({
+            'error': 'Price not found',
+            'message': f'Could not fetch price for symbol: {symbol}',
+            'symbol': symbol.upper(),
+            'status': 'error'
+        }, status=404)
 
 def get_mock_price(symbol):
     """Mock price generator for demo purposes"""
