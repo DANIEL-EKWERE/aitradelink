@@ -18,11 +18,22 @@ from django.contrib import admin
 from django.urls import path, include
 from django.contrib.auth import views as auth_views
 
+from django.http import HttpResponse
+from django.urls import path
+
+def health(request):
+    return HttpResponse("ok")
+
+# urlpatterns = [
+
+# ]
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('porfolio.urls', namespace='porfolio')),
     path('broker/', include('broker.urls', namespace='broker')),
-
+    path("health/", health),
+    # your other routes
 
         # Password reset views
     path('password_reset/', auth_views.PasswordResetView.as_view(), name='password_reset'),
