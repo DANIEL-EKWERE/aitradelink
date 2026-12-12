@@ -124,8 +124,22 @@ WSGI_APPLICATION = 'aitradelink.wsgi.application'
 # }
 # /home/mvjqjjzj/public_html/bot.aitradeex.com/EchoBot.py
 # home/mvjqjjzj/SignalSyncBot/SignalSyncBot.py
+# DATABASES = {
+#     'default': dj_database_url.parse("postgresql://geminitradehub_db_user:AyTa6cLzFwMsKuoVYRYeP16iSRnNvybw@dpg-d31cia6mcj7s738a7uog-a.oregon-postgres.render.com/geminitradehub_db")
+# }
+
+import os
+import dj_database_url
+from dotenv import load_dotenv
+
+load_dotenv()
+
 DATABASES = {
-    'default': dj_database_url.parse("postgresql://geminitradehub_db_user:AyTa6cLzFwMsKuoVYRYeP16iSRnNvybw@dpg-d31cia6mcj7s738a7uog-a.oregon-postgres.render.com/geminitradehub_db")
+    "default": dj_database_url.config(
+        default=os.environ["DATABASE_URL"],
+        conn_max_age=600,
+        conn_health_checks=True,
+    )
 }
 
 
